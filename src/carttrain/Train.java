@@ -310,7 +310,7 @@ final class Train {
                 BlockState s = rails.state(seg.pos());
                 if (s.is(Blocks.POWERED_RAIL) && !s.getValue(PoweredRailBlock.POWERED) && !seg.pos().equals(leaving)
                     && ahead + seg.length() / 2 > -0.05
-                    && !(driven && (gas > 0 || speed * speed > 2 * LATE_TURN * Math.max(0, ahead + seg.length() / 2)))) {  // who drives with W goes over it, slowed by the rail
+                    && !(driven && (gas > 0 || speed > 0.3 && speed * speed > 2 * LATE_TURN * Math.max(0, ahead + seg.length() / 2)))) {  // who drives with W goes over it, slowed by the rail
                     stop = ahead + seg.length() / 2;
                     why = both("stopped on an unlit rail (W goes on)", "parado no trilho desligado (W segue)");
                 }
