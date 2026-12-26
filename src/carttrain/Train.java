@@ -31,6 +31,7 @@ final class Train {
     static double brake = 0.015;
     static final double GAP = 1.5, HARD_BRAKE = 0.12, LATE_TURN = 0.06, BOOST = 0.06, DRAG = 0.15, CRAWL = 0.15, CURVE = 0.5, SLOPE = 0.9, ROLL = 0.4;
     static final int SIGHT = 32;
+    private static final BlockState LIT = Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true);
 
     final UUID id;
     final Rails rails;
@@ -436,7 +437,7 @@ final class Train {
             top = Math.min(top, easeOff());
         }
         if (fire && (speed > 0 || top > 0)) burn -= engines();
-        for (AbstractMinecart c : cars) if (c instanceof MinecartFurnace f) f.fuel = fire ? 5 : 0;
+        for (int i = 0; i < cars.size(); i++) if (cars.get(i) instanceof MinecartFurnace f) burn(f, i, fire);
         speed = speed < top ? Math.min(top, speed + push) : Math.max(top, speed - HARD_BRAKE);
         if (speed > 0) leaveBehind();
     }
@@ -493,7 +494,31 @@ final class Train {
         }
     }
 
+    /**
+     * The game puts the smoke of a burning furnace cart at the height of a rider's eyes. So the cart counts as cold, shows a lit furnace,
+     * and the smoke leaves from above the heads of those behind it: the faster the train, the less time it has to rise, the higher it starts.
+     */
+    private void burn(MinecartFurnace f, int car, boolean fire) {
+        f.fuel = 0;
+        if (!(f.getBukkitEntity() instanceof org.bukkit.entity.Minecart m)) return;
+        if (!fire) {
+            bare(m);
+            return;
+        }
+        if (f.getDisplayBlockState() != LIT) m.setDisplayBlockData(LIT.asBlockData());
+        if (f.getRandom().nextInt(4) != 0) return;
+        double top = f.getY();
+        for (int i = car + 1; i < cars.size() && i <= car + 2; i++) top = Math.max(top, cars.get(i).getY());
+        top += Math.clamp(2.7 - 0.15 / Math.max(speed, 0.01), 1.3, 2.7);
+        Vec3 late = f.getDeltaMovement().normalize().scale(speed * 3);  // players see the cart about three ticks behind
+        m.getWorld().spawnParticle(org.bukkit.Particle.LARGE_SMOKE, f.getX() - late.x, top, f.getZ() - late.z, 0, 0, 0.1, 0, 1);
+    }
+
     static void bare(org.bukkit.entity.Minecart m) {
+        if (m.getDisplayBlockData().getMaterial() == org.bukkit.Material.FURNACE && m instanceof org.bukkit.entity.minecart.PoweredMinecart) {
+            if (((org.bukkit.craftbukkit.entity.CraftMinecart) m).getHandle().getDisplayBlockState() == LIT) m.setDisplayBlockData(null);
+            return;
+        }
         if (m.getDisplayBlockData().getMaterial() != org.bukkit.Material.COAL_BLOCK) return;
         m.setDisplayBlockData(null);
         m.setDisplayBlockOffset(8);
