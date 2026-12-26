@@ -1,5 +1,5 @@
 name: CartTrain
-version: 1.0.0
+version: 1.0.1
 main: carttrain.CartTrain
 api-version: '26.3'
 description: Coupled minecarts that run on coal at up to 36 blocks per second, with working switches and crossings
