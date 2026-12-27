@@ -1,5 +1,5 @@
 name: CartTrain
-version: 1.1.0
+version: 1.2.0
 main: carttrain.CartTrain
 api-version: '26.3'
 description: Coupled minecarts that run on coal at up to 36 blocks per second, with working switches and crossings
@@ -7,9 +7,9 @@ website: https://github.com/brxxxl/carttrain
 commands:
   train:
     aliases: [trem]
-    description: How the trains work; operators also have list, speed, curve and brake
-    usage: /<command> [list | speed <blocks per second> | curve <blocks per second> | brake <blocks per second>]
+    description: How the trains work; operators also have list, speed, curve, brake and fuel
+    usage: /<command> [list | speed <blocks per second> | curve <blocks per second> | brake <blocks per second> | fuel <times>]
 permissions:
   carttrain.admin:
-    description: /train list, speed, curve and brake
+    description: /train list, speed, curve, brake and fuel
     default: op

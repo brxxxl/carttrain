@@ -50,7 +50,12 @@ final class Train {
     private boolean driven;
     /** Pressed right now: 1 for W, -1 for S. */
     int gas;
-    int burn;
+    /** Fire left, in ticks of one furnace at the speed of a normal cart. */
+    double burn;
+    /** How fast trains burn coal: 1 is 80 seconds a coal at 8 blocks per second, 2 twice as much, 0 nothing. */
+    static double fuelUse = 1;
+    /** The last look in the chests found no coal: not every tick again. */
+    private boolean empty;
     /** Left or right asked by a passenger for the next switch, or null. */
     private Boolean left;
     private int leftUntil;
@@ -429,17 +434,27 @@ final class Train {
         if (driven && boost > 0) want = Math.max(want, speed + boost);
         push += boost;
         if (running) top = Math.min(top, want);
-        boolean fire = running && (burn > 0 || (top > 0 || speed > 0) && tick % 10 == 0 && stoke());
+        boolean fire = running && (burn > 0 || (top > 0 || speed > 0) && (!empty || tick % 10 == 0) && stoke());
         if (running && !fire) {
             if (burn <= 0 && (top > 0 || speed > 0)) note = both("no coal in the chest", "sem carvão no baú");
             top = Math.min(top, Math.max(0, speed - 0.01));
         } else if (!running) {
             top = Math.min(top, easeOff());
         }
-        if (fire && (speed > 0 || top > 0)) burn -= engines();
+        if (fire && (speed > 0 || top > 0)) burn -= appetite(speed);
         for (int i = 0; i < cars.size(); i++) if (cars.get(i) instanceof MinecartFurnace f) burn(f, i, fire);
         speed = speed < top ? Math.min(top, speed + push) : Math.max(top, speed - HARD_BRAKE);
         if (speed > 0) leaveBehind();
+    }
+
+    /** Fire used in a tick: it grows faster than the speed, so going fast costs more coal for the same way. */
+    private double appetite(double v) { return engines() * fuelUse * Math.max(0.25, Math.pow(v / ROLL, 1.5)); }
+
+    /** How long the fire already lit lasts at a speed. */
+    String fireLeft(double v) {
+        double a = appetite(v);
+        long s = a <= 0 ? 0 : Math.round(Math.max(0, burn) / a / 20);
+        return a <= 0 ? "∞" : s < 120 ? s + " s" : s / 60 + " min";
     }
 
     /** No engine: powered rails, slopes and a pushing passenger, at the speeds of a normal cart. */
@@ -533,10 +548,12 @@ final class Train {
                 if (f == 0) continue;
                 inv.removeItem(i, 1);
                 inv.setChanged();
-                burn += f;
+                burn = Math.max(0, burn) + f;
+                empty = false;
                 return true;
             }
         }
+        empty = true;
         return false;
     }
 
@@ -655,7 +672,7 @@ final class Train {
         List<Player> riders = riders();
         if (riders.isEmpty()) return;
         StringBuilder b = new StringBuilder("§f" + Math.round(speed * 20) + both(" §7blocks/s", " §7blocos/s"));
-        if (complete()) b.append(both(" §8| §7coal §f", " §8| §7carvão §f")).append(coal());
+        if (complete()) b.append(both(" §8| §7coal §f", " §8| §7carvão §f")).append(coal()).append(both(" §8| §7fire §f", " §8| §7fogo §f")).append(fireLeft(speed));
         if (switchNote != null) b.append(" §8| ").append(switchNote);
         else if (left != null) b.append(both(" §8| §7next switch: §a", " §8| §7próximo desvio: §a")).append(left ? both("left", "esquerda") : both("right", "direita"));
         if (!note.isEmpty()) b.append(" §8| §e").append(note);
@@ -683,7 +700,7 @@ final class Train {
     @Override
     public String toString() {
         AbstractMinecart c = cars.get(0);
-        return String.format(java.util.Locale.ROOT, "%s cars=%d speed=%.1f want=%.1f auto=%.2f running=%s burn=%d coal=%d at=%.2f,%.2f,%.2f heading=%s note=%s",
+        return String.format(java.util.Locale.ROOT, "%s cars=%d speed=%.1f want=%.1f auto=%.2f running=%s burn=%.0f coal=%d at=%.2f,%.2f,%.2f heading=%s note=%s",
             id.toString().substring(0, 8), cars.size(), speed * 20, want * 20, auto, running, burn, coal(), c.getX(), c.getY(), c.getZ(),
             track.get(index(at)).out(), note);
     }

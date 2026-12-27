@@ -5,3 +5,6 @@ curve-speed: 20
 max-cars: 12
 # Blocks per second lost in each second of braking. Lower stops more gently, over a longer way.
 brake: 6
+# Coal use. 1: a coal lasts 80 seconds at 8 blocks per second (a normal cart), 20 at 20 and 8 at 36, for each furnace.
+# 2 burns twice as much, 0.5 half, 0 nothing.
+fuel-use: 1

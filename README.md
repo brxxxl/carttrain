@@ -6,7 +6,7 @@ Real trains out of vanilla minecarts, for Paper servers. Link carts with a chain
 
 - **Link:** hold a chain (any kind), click a cart, then the one next to it. Each link uses one chain. Shears take a cart out and give the chain back.
 - **Engine:** a train that moves on its own power needs a **furnace minecart** and a **chest minecart with coal** in it. Every other kind of cart can be linked too.
-- **Fuel:** coal, charcoal and blocks of coal, in the chest or by clicking the furnace with them in hand. The chest cart shows a heap of coal that goes down as it burns.
+- **Fuel:** coal, charcoal and blocks of coal, in the chest or by clicking the furnace with them in hand. The chest cart shows a heap of coal that goes down as it burns. The faster the train, the more it burns: with one furnace, a coal takes it 80 seconds at 8 blocks per second and 8 seconds at 36. Out of fire, it slows down and stops.
 - A train has up to 12 carts. With no engine it rolls like normal carts do, on powered rails and slopes.
 
 ## Driving
@@ -18,7 +18,7 @@ Real trains out of vanilla minecarts, for Paper servers. Link carts with a chain
 | neither | the train holds its speed |
 | A / D | left or right at the next switch |
 
-The action bar shows the speed, the coal left and the ways of the next switch.
+The action bar shows the speed, the coal left, how long the fire already lit lasts and the ways of the next switch.
 
 ## Running on its own
 
@@ -47,6 +47,7 @@ A train slows down by itself before curves, slopes, stops, other carts and the e
 - `/train speed 36`: top speed, in blocks per second (4 to 60)
 - `/train curve 20`: highest speed in curves. At the top speed or above, the trains do not slow down for them
 - `/train brake 6`: how much speed it loses per second when braking. Lower is softer, over a longer way
+- `/train fuel 1`: how fast coal burns. 2 is twice as much, 0.5 half, 0 none
 
 They are kept in `plugins/CartTrain/config.yml`, with `max-cars`.
 

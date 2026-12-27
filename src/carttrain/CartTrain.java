@@ -71,6 +71,7 @@ public final class CartTrain extends JavaPlugin implements Listener {
         maxCars = getConfig().getInt("max-cars", 12);
         Train.brake = getConfig().getDouble("brake", 6) / 400;
         Train.curve = getConfig().getDouble("curve-speed", 20) / 20;
+        Train.fuelUse = getConfig().getDouble("fuel-use", 1);
         getServer().getPluginManager().registerEvents(this, this);
         for (World w : Bukkit.getWorlds()) for (Minecart m : w.getEntitiesByClass(Minecart.class)) remember(m);
         for (String s : getConfig().getStringList("running-at")) {  // trains that were under way when the server stopped
@@ -187,7 +188,7 @@ public final class CartTrain extends JavaPlugin implements Listener {
             d.set(kPlace, PersistentDataType.INTEGER, i);
             d.set(kSize, PersistentDataType.INTEGER, t.cars.size());
             d.set(kRun, PersistentDataType.BOOLEAN, t.running);
-            d.set(kBurn, PersistentDataType.INTEGER, t.burn);
+            d.set(kBurn, PersistentDataType.INTEGER, (int) t.burn);
             d.set(kWant, PersistentDataType.DOUBLE, t.want);
             d.set(kAuto, PersistentDataType.DOUBLE, t.auto);
         }
@@ -361,7 +362,7 @@ public final class CartTrain extends JavaPlugin implements Listener {
                 t.feed(fuel);
                 if (p.getGameMode() != GameMode.CREATIVE) item.subtract();
                 p.playSound(p, Sound.ITEM_FIRECHARGE_USE, 0.4f, 1.6f);
-                tell(p, both("Fire for ", "Fornalha com fogo para ") + t.burn / 1200 + " min");
+                tell(p, both("Fire for ", "Fornalha com fogo para ") + t.fireLeft(t.auto * maxSpeed) + both(" at the speed it runs on its own", " na velocidade em que ele anda sozinho"));
             } else if (p.isSneaking() || p.getCurrentInput().isSneak()) {
                 t.faster(maxSpeed);
                 tell(p, both("On its own it runs at ", "Sozinho ele anda a ") + Math.round(t.auto * maxSpeed * 20) + both(" blocks per second (", " blocos por segundo (") + Math.round(t.auto * 100) + "%)");
@@ -451,6 +452,20 @@ public final class CartTrain extends JavaPlugin implements Listener {
                 }
                 return true;
             }
+            if ((a[0].equals("fuel") || a[0].equals("carvao") || a[0].equals("carvão")) && a.length > 1) {
+                try {
+                    double v = Math.clamp(Double.parseDouble(a[1]), 0, 50);
+                    Train.fuelUse = v;
+                    getConfig().set("fuel-use", v);
+                    saveConfig();
+                    long top = Math.round(80 / v / Math.max(0.25, Math.pow(maxSpeed / Train.ROLL, 1.5)));
+                    who.sendMessage(Lang.in(who, v == 0 ? both("Trains burn no coal (they still need one to start)", "Os trens não gastam carvão (ainda precisam de um para ligar)")
+                        : both("Coal use: " + v + " times. One coal lasts " + Math.round(80 / v) + " s at 8 blocks per second and " + top + " s at top speed, per furnace", "Gasto de carvão: " + v + " vez(es). Um carvão dura " + Math.round(80 / v) + " s a 8 blocos por segundo e " + top + " s na velocidade máxima, por fornalha")));
+                } catch (NumberFormatException e) {
+                    who.sendMessage("/" + label + " " + a[0] + " 1");
+                }
+                return true;
+            }
             if ((a[0].equals("brake") || a[0].equals("freio")) && a.length > 1) {
                 try {
                     double v = Math.clamp(Double.parseDouble(a[1]), 1, 40);
@@ -469,7 +484,7 @@ public final class CartTrain extends JavaPlugin implements Listener {
             - Hold a chain: click a cart, then the one next to it. Shears let a cart loose.
             - To run on its own it needs a furnace cart and a chest cart, with coal in the chest.
             - Click the furnace: it goes away from you on its own, or stops. Sneaking, it changes the speed it runs at.
-            - Coal or coal blocks: in the chest, or by clicking the furnace with them.
+            - Coal or coal blocks: in the chest, or by clicking the furnace with them. The faster it goes, the more it burns.
             - On board: W speeds up, S brakes, let go and it holds. A and D choose the way at the next switch.
             - A powered activator rail turns off the furnace of a train that runs on its own.
             - A powered rail speeds it up when lit; unlit it stops the train, or only slows it while you hold W.
@@ -479,7 +494,7 @@ public final class CartTrain extends JavaPlugin implements Listener {
             - Corrente na mão: clique num carrinho e depois no do lado. Tesoura solta.
             - Para andar sozinho: um carrinho com fornalha e um com baú, com carvão no baú.
             - Clique na fornalha: anda sozinho para longe de você, ou para. Agachado, troca a velocidade dele sozinho.
-            - Carvão ou bloco de carvão: no baú, ou clicando com ele na fornalha.
+            - Carvão ou bloco de carvão: no baú, ou clicando com ele na fornalha. Quanto mais rápido, mais gasta.
             - Dentro do trem: W acelera, S freia, soltando ele mantém. A e D escolhem o próximo desvio.
             - Trilho ativador ligado desliga a fornalha do trem que anda sozinho.
             - Trilho energizado ligado acelera; desligado para o trem, ou só freia se você segurar W. No fim da linha, ligado, ele volta.
