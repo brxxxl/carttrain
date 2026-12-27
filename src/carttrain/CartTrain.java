@@ -70,6 +70,7 @@ public final class CartTrain extends JavaPlugin implements Listener {
         maxSpeed = getConfig().getDouble("max-speed", 36) / 20;
         maxCars = getConfig().getInt("max-cars", 12);
         Train.brake = getConfig().getDouble("brake", 6) / 400;
+        Train.curve = getConfig().getDouble("curve-speed", 20) / 20;
         getServer().getPluginManager().registerEvents(this, this);
         for (World w : Bukkit.getWorlds()) for (Minecart m : w.getEntitiesByClass(Minecart.class)) remember(m);
         for (String s : getConfig().getStringList("running-at")) {  // trains that were under way when the server stopped
@@ -435,6 +436,18 @@ public final class CartTrain extends JavaPlugin implements Listener {
                     who.sendMessage(Lang.in(who, both("Top speed: " + v + " blocks per second", "Velocidade máxima: " + v + " blocos por segundo")));
                 } catch (NumberFormatException e) {
                     who.sendMessage("/" + label + " " + a[0] + " 36");
+                }
+                return true;
+            }
+            if ((a[0].equals("curve") || a[0].equals("curva")) && a.length > 1) {
+                try {
+                    double v = Math.clamp(Double.parseDouble(a[1]), 4, 60);
+                    Train.curve = v / 20;
+                    getConfig().set("curve-speed", v);
+                    saveConfig();
+                    who.sendMessage(Lang.in(who, both("Speed in curves: up to " + v + " blocks per second", "Velocidade nas curvas: até " + v + " blocos por segundo")));
+                } catch (NumberFormatException e) {
+                    who.sendMessage("/" + label + " " + a[0] + " 20");
                 }
                 return true;
             }

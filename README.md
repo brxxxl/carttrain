@@ -45,9 +45,10 @@ A train slows down by itself before curves, slopes, stops, other carts and the e
 
 - `/train list`: every train, where it is and how much coal it has
 - `/train speed 36`: top speed, in blocks per second (4 to 60)
+- `/train curve 20`: highest speed in curves. At the top speed or above, the trains do not slow down for them
 - `/train brake 6`: how much speed it loses per second when braking. Lower is softer, over a longer way
 
-Both values are kept in `plugins/CartTrain/config.yml`, with `max-cars`.
+They are kept in `plugins/CartTrain/config.yml`, with `max-cars`.
 
 The texts are in English and Portuguese, following the language of each player's game.
 

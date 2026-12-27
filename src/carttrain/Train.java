@@ -28,8 +28,8 @@ import org.bukkit.entity.Player;
 /** A row of carts, the first one leading, all placed on the same stretch of track. */
 final class Train {
     /** Blocks per tick lost each tick when braking. */
-    static double brake = 0.015;
-    static final double GAP = 1.5, HARD_BRAKE = 0.12, LATE_TURN = 0.06, BOOST = 0.06, DRAG = 0.15, CRAWL = 0.15, CURVE = 0.5, SLOPE = 0.9, ROLL = 0.4;
+    static double brake = 0.015, curve = 1;
+    static final double GAP = 1.5, HARD_BRAKE = 0.12, LATE_TURN = 0.06, BOOST = 0.06, DRAG = 0.15, CRAWL = 0.15, SLOPE = 0.9, ROLL = 0.4;
     static final int SIGHT = 32;
     private static final BlockState LIT = Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true);
 
@@ -266,7 +266,7 @@ final class Train {
             if (s.kind() != Rails.Kind.SWITCH || starts[i] - at < 0.6) continue;
             if (left != null && turnAt == null) turnAt = s.pos();
             Rails.Seg n = rails.next(track.get(i - 1), this::follow);
-            if (n != null && (n.out() == s.out() || n.curve() && speed * speed > CURVE * CURVE + 2 * LATE_TURN * (starts[i] - at))) continue;
+            if (n != null && (n.out() == s.out() || n.curve() && speed * speed > curve * curve + 2 * LATE_TURN * (starts[i] - at))) continue;
             track.subList(i, track.size()).clear();
             measure(starts[0]);
             break;
@@ -317,7 +317,7 @@ final class Train {
                 }
             }
             if (!Double.isNaN(stop)) return Math.min(limit, halt(stop, why));
-            double cap = seg.curve() ? CURVE : seg.slope() ? SLOPE : max;
+            double cap = seg.curve() ? curve : seg.slope() ? SLOPE : max;
             if (cap < max) limit = Math.min(limit, Math.sqrt(cap * cap + 2 * brake * Math.max(0, ahead)));
             if (seg.kind() == Rails.Kind.SWITCH && riders && switchNote == null && ahead > 0) switchNote = describe(seg, ahead);
             start += seg.length();
